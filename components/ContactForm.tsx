@@ -20,23 +20,17 @@ export default function ContactForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const isBot = new FormData(e.currentTarget).has('botcheck');
+    // Holds only the honeypot, and only when it is ticked; worker/index.ts refuses those.
+    const honeypot = Object.fromEntries(new FormData(e.currentTarget));
     setStatus('sending');
     try {
-      if (isBot) throw new Error('Honeypot was ticked');
-      // The access key is public by design and decides which inbox receives the enquiry.
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY,
-          subject: `Website enquiry from ${formState.name}`,
-          ...formState
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formState, ...honeypot }),
         signal: AbortSignal.timeout(20000)
       });
-      const result = await response.json();
-      if (!result.success) throw new Error(`Web3Forms: ${response.status} ${result.message ?? ''}`);
+      if (!response.ok) throw new Error(`/api/contact responded ${response.status}`);
       setFormState(EMPTY_FORM);
       setStatus('sent');
     } catch (error) {
@@ -57,6 +51,7 @@ export default function ContactForm() {
           <input
             required
             type="text"
+            maxLength={200}
             value={formState.name}
             onChange={(e) => setFormState({ ...formState, name: e.target.value })}
             className="w-full bg-transparent border-b border-slate-200 py-4 text-2xl font-light uppercase tracking-tighter focus:outline-none focus:border-[#0041D2] transition-colors placeholder:text-slate-100"
@@ -70,6 +65,7 @@ export default function ContactForm() {
             <input
               required
               type="email"
+              maxLength={254}
               value={formState.email}
               onChange={(e) => setFormState({ ...formState, email: e.target.value })}
               className="w-full bg-transparent border-b border-slate-200 py-4 text-2xl font-light uppercase tracking-tighter focus:outline-none focus:border-[#0041D2] transition-colors placeholder:text-slate-100"
@@ -80,6 +76,7 @@ export default function ContactForm() {
             <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Phone Number</label>
             <input
               type="tel"
+              maxLength={50}
               value={formState.phone}
               onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
               className="w-full bg-transparent border-b border-slate-200 py-4 text-2xl font-light uppercase tracking-tighter focus:outline-none focus:border-[#0041D2] transition-colors placeholder:text-slate-100"
@@ -129,6 +126,7 @@ export default function ContactForm() {
           <textarea
             required
             rows={4}
+            maxLength={5000}
             value={formState.message}
             onChange={(e) => setFormState({ ...formState, message: e.target.value })}
             className="w-full bg-transparent border-b border-slate-200 py-4 text-2xl font-light uppercase tracking-tighter focus:outline-none focus:border-[#0041D2] transition-colors placeholder:text-slate-100 resize-none"

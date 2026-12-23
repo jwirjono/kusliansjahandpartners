@@ -22,13 +22,16 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Contact form
 
-Enquiries go through [Web3Forms](https://web3forms.com) to the inbox the access key was created for. Set the key where `next build` runs (`.env.local` on your machine, or a **build** variable on the host), then rebuild:
+The form posts to `/api/contact`, handled by the Cloudflare Worker in `worker/index.ts`. It sends the enquiry through Gmail to `CONTACT_TO` (set in `wrangler.jsonc`).
 
-```
-NEXT_PUBLIC_WEB3FORMS_KEY=your-access-key
-```
+Add two **secrets** in Cloudflare, under the Worker's Settings > Variables and Secrets (runtime secrets, not build variables):
 
-The key is public by design. Never put an email password in a `NEXT_PUBLIC_` variable: it is published in the site's JavaScript.
+- `GMAIL_USER`: the Gmail address that sends the enquiries
+- `GMAIL_APP_PASSWORD`: an [app password](https://myaccount.google.com/apppasswords) for that address, without the spaces
+
+Never prefix these with `NEXT_PUBLIC_`: that would publish them in the site's JavaScript.
+
+`next dev` does not run the Worker, so the form shows an error there. To try it locally, put both values in `.dev.vars` (git-ignored; a `CONTACT_TO` there overrides the real recipient), then run `npm run build` and `npx wrangler dev`. `npm test` checks which enquiries the Worker refuses.
 
 ## Learn More
 
