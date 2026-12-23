@@ -3,7 +3,7 @@
 
 import { motion } from 'motion/react';
 import Image from 'next/image';
-import AboutImage from '@/public/images/aboutUs.png'
+import AboutImage from '@/public/images/aboutUs.webp'
 
 export default function AboutSection() {
   return (

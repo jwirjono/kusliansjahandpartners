@@ -1,15 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
-  },
+  output: "export",
+  // No image optimizer on static hosting: compress images before adding them.
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

@@ -4,8 +4,8 @@
 import { motion } from 'motion/react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import kevin from '@/public/images/Kevin.png';
-import karyadi from '@/public/images/Karyadi.jpeg';
+import kevin from '@/public/images/Kevin.webp';
+import karyadi from '@/public/images/Karyadi.webp';
 
 const TEAM = [
   {
