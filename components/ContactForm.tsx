@@ -5,20 +5,44 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Send, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+const EMPTY_FORM = {
+  name: '',
+  email: '',
+  phone: '',
+  message: '',
+  preference: 'Email'
+};
+
 export default function ContactForm() {
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-    preference: 'Email'
-  });
+  const [formState, setFormState] = useState(EMPTY_FORM);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log('Form submitted:', formState);
-    alert('Thank you for your message. We will get back to you shortly.');
+    const isBot = new FormData(e.currentTarget).has('botcheck');
+    setStatus('sending');
+    try {
+      if (isBot) throw new Error('Honeypot was ticked');
+      // The access key is public by design and decides which inbox receives the enquiry.
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY,
+          subject: `Website enquiry from ${formState.name}`,
+          ...formState
+        }),
+        signal: AbortSignal.timeout(20000)
+      });
+      const result = await response.json();
+      if (!result.success) throw new Error(`Web3Forms: ${response.status} ${result.message ?? ''}`);
+      setFormState(EMPTY_FORM);
+      setStatus('sent');
+    } catch (error) {
+      console.error('Enquiry not sent:', error);
+      setStatus('error');
+    }
   };
 
   return (
@@ -112,13 +136,27 @@ export default function ContactForm() {
           />
         </div>
 
+        {/* Honeypot: visitors never see it, bots that tick every box do. */}
+        <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} />
+
         <button
           type="submit"
-          className="group w-full flex items-center justify-between bg-black text-white px-8 py-6 hover:bg-[#0041D2] transition-all duration-500 ring-1 ring-black hover:ring-[#0041D2]"
+          disabled={status === 'sending'}
+          className="group w-full flex items-center justify-between bg-black text-white px-8 py-6 hover:bg-[#0041D2] transition-all duration-500 ring-1 ring-black hover:ring-[#0041D2] disabled:opacity-50"
         >
-          <span className="text-[10px] font-bold uppercase tracking-[0.8em]">Send Inquiry</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.8em]">{status === 'sending' ? 'Sending' : 'Send Inquiry'}</span>
           <Send size={16} strokeWidth={1.5} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-500" />
         </button>
+
+        <div role="status" className="text-sm font-light text-slate-900">
+          {status === 'sent' && 'Thank you for your message. We will get back to you shortly.'}
+          {status === 'error' && (
+            <span className="text-red-600">
+              Your message could not be sent. Please try again, or email{' '}
+              <a href="mailto:kevin@kusliansjahandpartners.com" className="underline">kevin@kusliansjahandpartners.com</a>.
+            </span>
+          )}
+        </div>
       </form>
     </motion.div>
   );

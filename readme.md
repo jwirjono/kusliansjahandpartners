@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Contact form
+
+Enquiries go through [Web3Forms](https://web3forms.com) to the inbox the access key was created for. Set the key where `next build` runs (`.env.local` on your machine, or a **build** variable on the host), then rebuild:
+
+```
+NEXT_PUBLIC_WEB3FORMS_KEY=your-access-key
+```
+
+The key is public by design. Never put an email password in a `NEXT_PUBLIC_` variable: it is published in the site's JavaScript.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
