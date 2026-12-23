@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Menu, X, ChevronRight } from 'lucide-react';
+import { Search, Menu, X, ChevronRight, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
-import { useRouter } from 'next/navigation';
+
 import Image from 'next/image';
 import mainLogo from '@/public/images/mainLogo.webp'
 
@@ -17,12 +17,9 @@ interface NavbarProps {
 export default function Navbar({ onSearchOpen }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
 
   useEffect(() => {
-    setMounted(true);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
@@ -43,10 +40,6 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
       setIsMobileMenuOpen(false);
     }
   };
-
-  if (!mounted) return null;
-
-  const isHome = pathname === '/';
 
   return (
     <>
@@ -85,16 +78,7 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
             pathname === '/projects' ? "w-full" : ""
           )} />
         </Link>
-        <Link
-          href="/#about"
-          onClick={(e) => handleLinkClick(e, '/#about')}
-          className={cn(
-            'text-[12px] font-bold uppercase tracking-[0.2em] transition-all hover:text-[#0041D2] text-slate-900 relative group'
-          )}
-        >
-          ABOUT
-          <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#0041D2] transition-all group-hover:w-full" />
-        </Link>
+        <AboutMenu onNavigate={handleLinkClick} />
         <Link
           href="/#team"
           onClick={(e) => handleLinkClick(e, '/#team')}
@@ -160,7 +144,7 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-[120] backdrop-blur-xl bg-black/30 flex flex-col"
+      className="fixed inset-0 z-[120] backdrop-blur-xl bg-black/60 flex flex-col overflow-y-auto md:hidden"
     >
 
       <div className="flex items-center justify-between px-6 h-20">
@@ -201,7 +185,7 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
       </div>
 
       {/* Content Wrapper */}
-      <div className="flex flex-col justify-between h-full px-10 pt-8 pb-10">
+      <div className="flex flex-col justify-between gap-10 flex-1 px-10 pt-8 pb-10">
         
         {/* Menu Items */}
         <div className="flex flex-col gap-6 text-3xl font-bold uppercase tracking-tight">
@@ -212,7 +196,8 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 + i * 0.05 }}
             >
-              <Link 
+              {item === "ABOUT" ? <AboutMenu mobile onNavigate={handleLinkClick} /> : (
+              <Link
                 href={
                   item === 'HOME'
                     ? '/'
@@ -238,6 +223,7 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
               >
                 {item}
               </Link>
+              )}
             </motion.div>
           ))}
         </div>
@@ -283,5 +269,62 @@ export default function Navbar({ onSearchOpen }: NavbarProps) {
 </AnimatePresence>
     </>
     
+  );
+}
+
+function AboutMenu({ mobile = false, onNavigate }: {
+  mobile?: boolean;
+  onNavigate: (event: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const active = usePathname().startsWith('/article');
+  const id = mobile ? 'about-mobile' : 'about-desktop';
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        button.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative"
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+    >
+      <button ref={button} type="button" aria-expanded={open} aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className={cn('flex items-center gap-2 cursor-pointer', mobile ? 'text-white' :
+          'text-xs font-bold tracking-[0.2em] hover:text-primary hover:underline underline-offset-8',
+          !mobile && (open || active) && 'text-primary underline')}
+      >
+        ABOUT <ChevronDown size={mobile ? 22 : 14} className={cn('transition-transform', open && 'rotate-180')} />
+      </button>
+      <div id={id} hidden={!open} className={mobile
+        ? 'mt-3 border-l border-white/50 pl-5 text-base tracking-widest text-white'
+        : 'absolute -left-5 top-full mt-5 w-44 border-t-2 border-primary bg-white py-2 text-xs font-bold tracking-[0.16em] shadow-lg'}>
+        {[['ABOUT US', '/#about'], ['ARTICLE', '/article']].map(([label, href]) => (
+          <Link key={href} href={href}
+            onClick={event => { setOpen(false); onNavigate(event, href); }}
+            className={cn('block py-3', mobile ? 'hover:underline' : 'px-5 hover:bg-slate-50 hover:text-primary',
+              !mobile && active && href === '/article' && 'text-primary')}>
+            {label}
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }
