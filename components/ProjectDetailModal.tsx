@@ -210,7 +210,7 @@ export default function ProjectDetailModal({ project, onClose }: ProjectDetailMo
                       {project.description.map((line, index) => (
                         <span key={index}>
                           {line}
-                          {index < project.description.length - 1 && <div><br /></div>}
+                          {index < project.description.length - 1 && <><br /><br /></>}
                         </span>
                       ))}
                     </p>

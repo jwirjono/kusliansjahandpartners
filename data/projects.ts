@@ -2,6 +2,7 @@ import { images } from '@/public/images/projects/index'
 import { StaticImageData } from 'next/image'
 
 export interface Project {
+  // The project's link: /projects/<id>. Unique, lowercase with dashes; changing it breaks links already shared.
   id: string;
   title: string;
   category: string[];
@@ -23,7 +24,7 @@ export interface Project {
 
 // Template for data
 // {
-//     id: '5',
+//     id: 'project-name',
 //     title: '',
 //     category: ['l'],
 //     typology: '',
@@ -45,7 +46,7 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    id: '1',
+    id: 'merdeka-square-panti-karya',
     title: 'MERDEKA SQUARE-PANTI KARYA',
     category: ['conservation', 'Gallery'],
     typology: 'Conservation - Adaptive Reused',
@@ -67,7 +68,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '2',
+    id: 'mandiri-kalibesar',
     title: 'REVITALIZATION MANDIRI KALIBESAR',
     category: ['Conservation'],
     typology: 'Conservation - Revitalization',
@@ -89,7 +90,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '3',
+    id: 'parahyangan-university-tower',
     title: 'PARAHYANGAN UNIVERSITY-ARCHITECTURE & CIVIC ENGINEERING TOWER',
     category: ['Education'],
     typology: 'Education',
@@ -112,7 +113,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '4',
+    id: 'smpn-22-bandung',
     title: 'SMPN 22 BANDUNG',
     category: ['Education'],
     typology: 'Education',
@@ -133,7 +134,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '5',
+    id: 'sleman-cultural-park',
     title: 'SLEMAN CULTURAL PARK',
     category: ['Exhibition'],
     typology: 'Exhibition',
@@ -154,7 +155,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '6',
+    id: 'suniaradja-design-center',
     title: 'SUNIARADJA DESIGN CENTER',
     category: ['Adaptive Reuse', 'Mixed Use'],
     typology: 'Mixed Use & Commercial',
@@ -175,7 +176,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '7',
+    id: 'gubeng-transit-hub',
     title: 'GUBENG TRANSIT HUB',
     category: ['transportation'],
     typology: 'Transportation - Transit Hub',
@@ -199,7 +200,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '8',
+    id: 'shhr-church-complex',
     title: 'SHHR CHURCH COMPLEX',
     category: ['Worship Facility'],
     typology: 'Worship Facility',
@@ -219,7 +220,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '9',
+    id: 'barberworks-1st-branch',
     title: 'BARBERWORKS 1ST BRANCH TENANT',
     category: ['Commercial'],
     typology: 'Commercial',
@@ -242,7 +243,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '10',
+    id: 'barberworks-2nd-branch',
     title: 'BARBERWORKS 2ND BRANCH TENANT',
     category: ['Commercial'],
     typology: 'Commercial',
@@ -265,7 +266,7 @@ export const PROJECTS: Project[] = [
     }
   },
   {
-    id: '11',
+    id: 'bp-house',
     title: 'BP HOUSE',
     category: ['Residential'],
     typology: 'Residential - Low Rise',
