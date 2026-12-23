@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import kevin from '@/public/images/Kevin.webp';
+import joshua from '@/public/images/Joshua.webp';
 import karyadi from '@/public/images/Karyadi.webp';
 
 const TEAM = [
@@ -14,6 +15,11 @@ const TEAM = [
     image: kevin,
     portfolio:"https://www.linkedin.com/in/kevin-kristofan-rinaldi-kusliansjah/",
     bio: "Registered Architect and design professional with expertise in delivering commercially driven, buildable design solutions across retail, mixed-use, and institutional projects."
+  },
+  {
+    name: "Joshua Anjing SSC OSC Jesuit",
+    image: joshua,
+    alt: "Illustration of a golden retriever wearing round glasses and a black turtleneck",
   },
   {
     name: "Dr. Ar. Ir. Yohanes Karyadi Kusliansjah, MT., IAI",
@@ -52,22 +58,26 @@ export default function TeamSection() {
               className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24 items-center"
             >
               <div className={index % 2 === 1 ? "md:order-2" : ""}>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 block mb-2">{member.role}</span>
-                <h3 className="text-3xl md:text-5xl font-bold tracking-tighter uppercase mb-6 truncate">{member.name}</h3>
-                <p className="text-lg text-gray-600 font-light leading-relaxed max-w-md">
-                  {member.bio}
-                </p>
-                <div className="mt-8 pt-8 border-t border-gray-100 max-w-sm flex items-center group cursor-pointer">
+                {member.role && (
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 block mb-2">{member.role}</span>
+                )}
+                <h3 className="text-3xl lg:text-5xl font-bold tracking-tighter uppercase text-balance wrap-anywhere">{member.name}</h3>
+                {member.bio && (
+                  <p className="mt-6 text-lg text-gray-600 font-light leading-relaxed max-w-md">
+                    {member.bio}
+                  </p>
+                )}
+                {member.portfolio && (
                   <a
                     href={member.portfolio}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 text-[10px] uppercase tracking-[0.3em] font-bold text-black hover:text-[#0041D2] transition-colors"
+                    className="mt-8 pt-8 border-t border-gray-100 max-w-sm group flex items-center gap-4 text-[10px] uppercase tracking-[0.3em] font-bold text-black hover:text-[#0041D2] transition-colors"
                   >
                     View Portfolio
                     <div className="h-[1px] w-8 bg-black transition-all group-hover:w-12" />
                   </a>
-                </div>
+                )}
               </div>
 
               <div className={cn(
@@ -76,7 +86,7 @@ export default function TeamSection() {
               )}>
                 <Image
                   src={member.image}
-                  alt={member.name}
+                  alt={member.alt ?? member.name}
                   fill
                   className="object-cover hover:scale-105 transition-transform duration-1000 grayscale hover:grayscale-0"
                   sizes="(max-width: 768px) 100vw, 50vw"
