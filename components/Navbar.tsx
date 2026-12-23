@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import mainLogo from '@/public/images/mainLogo.png'
+import mainLogo from '@/public/images/mainLogo.webp'
 
 interface NavbarProps {
   onSearchOpen: () => void;
